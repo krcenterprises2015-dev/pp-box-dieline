@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRC ENTERPRISES — PP Corrugated Box Dieline & Costing Suite</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 20px; }
+  .container {
+    max-width: 1280px; margin: 0 auto; background: #ffffff;
+    border-radius: 10px; padding: 24px 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px;
+  }
+  .header h1 { margin: 0; font-size: 1.35rem; color: #1d4ed8; font-weight: 700; }
+  .header .sub { font-size: 0.85rem; color: #64748b; font-weight: 500; }
+  .section-title {
+    font-size: 0.78rem; font-weight: 700; color: #475569;
+    text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 8px;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 0.78rem; font-weight: 600; color: #334155; }
+  .field input, .field select {
+    padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+    font-size: 0.9rem; color: #0f172a; background: #fff; width: 100%;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: #2563eb; }
+  .buttons { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+  button {
+    padding: 9px 16px; border: none; border-radius: 6px; font-weight: 600;
+    font-size: 0.85rem; cursor: pointer; color: #fff; transition: opacity 0.15s;
+  }
+  button:hover { opacity: 0.92; }
+  .btn-blue { background: #1d4ed8; }
+  .btn-green { background: #15803d; }
+  .btn-dark { background: #1e293b; }
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 16px;
+  }
+  .metric-box span { display: block; font-size: 0.75rem; color: #64748b; }
+  .metric-box strong { font-size: 1.05rem; color: #0f172a; }
+  .legend {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; font-size: 0.82rem; margin-bottom: 12px;
+    padding: 8px 12px; background: #f8fafc; border-radius: 6px;
+  }
+  .legend-items { display: flex; gap: 18px; flex-wrap: wrap; font-weight: 600; }
+  .l-red { color: #dc2626; }
+  .l-green { color: #16a34a; }
+  .l-blue { color: #2563eb; }
+  .l-purple { color: #7c3aed; }
+  .svg-wrap {
+    border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;
+    padding: 16px; overflow: auto; text-align: center; min-height: 380px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  svg { max-width: 100%; height: auto; }
+  .print-only { display: none; }
+  @media print {
+    .no-print { display: none !important; }
+    .print-only { display: block !important; margin-bottom: 12px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; padding: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>KRC ENTERPRISES — PP Corrugated Box Dieline & Costing Suite</h1>
+    <div class="sub">CAD (DXF / SVG) • Ultrasonic Welding • GSM Estimator</div>
+  </div>
+
+  <div class="print-only" id="jobCardHeader"></div>
+
+  <div class="no-print">
+    <div class="section-title">1. BOX STYLE & INNER DIMENSIONS</div>
+    <div class="grid">
+      <div class="field">
+        <label>Box Style</label>
+        <select id="boxStyle" onchange="toggleFields(); updateAll();">
+          <option value="rsc1">RSC Standard — 1-Piece</option>
+          <option value="rsc2">RSC Split — 2-Piece</option>
+          <option value="tray">Open Top Tray / Bin</option>
+          <option value="partition">Interlocking Partition Grid</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Inner Length L (mm)</label>
+        <input type="number" id="L" value="600" min="50" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Inner Width W (mm)</label>
+        <input type="number" id="W" value="400" min="50" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Inner Height H (mm)</label>
+        <input type="number" id="H" value="350" min="30" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>PP Thickness T (mm)</label>
+        <input type="number" id="T" value="4" min="2" max="12" step="0.5" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>UW / Joint Tab (mm)</label>
+        <input type="number" id="tabW" value="35" min="20" max="80" oninput="updateAll()">
+      </div>
+    </div>
+
+    <div class="grid" id="partitionControls" style="display:none; margin-top:10px;">
+      <div class="field">
+        <label>Length Cells (Cols)</label>
+        <input type="number" id="cols" value="4" min="2" max="20" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Width Cells (Rows)</label>
+        <input type="number" id="rows" value="3" min="2" max="20" oninput="updateAll()">
+      </div>
+    </div>
+
+    <div class="section-title">2. RAW SHEET, ULTRASONIC WELDING & GSM COSTING</div>
+    <div class="grid">
+      <div class="field">
+        <label>Raw Sheet Preset</label>
+        <select id="sheetPreset" onchange="applySheetPreset()">
+          <option value="1300x2000">1300 x 2000 mm (Standard)</option>
+          <option value="1220x2440">1220 x 2440 mm (4x8 ft)</option>
+          <option value="1500x2500">1500 x 2500 mm (Jumbo)</option>
+          <option value="custom">Custom Sheet Size</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sheet Width (mm)</label>
+        <input type="number" id="sheetW" value="1300" min="300" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Sheet Length (mm)</label>
+        <input type="number" id="sheetL" value="2000" min="300" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>PP Sheet GSM (g/m²)</label>
+        <input type="number" id="gsm" value="800" min="250" max="3000" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>PP Rate (₹ / kg)</label>
+        <input type="number" id="rate" value="135" min="1" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Joining Method</label>
+        <select id="joinMethod" onchange="updateAll()">
+          <option value="uw">Ultrasonic Welding (UW)</option>
+          <option value="rivet">Plastic Rivets / Eyelets</option>
+          <option value="staple">Heavy Copper Stitching</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-blue" onclick="downloadSVG()">Download 1:1 SVG</button>
+      <button class="btn-green" onclick="downloadDXF()">Download CAD DXF (mm)</button>
+      <button class="btn-dark" onclick="window.print()">Print Shop-Floor Job Card</button>
+    </div>
+  </div>
+
+  <div class="metrics" id="metrics"></div>
+
+  <div class="legend">
+    <div class="legend-items">
+      <span class="l-red">■ Red Solid: Cut Line</span>
+      <span class="l-green">--- Green Dashed: Crease / Score</span>
+      <span class="l-blue">● Blue Circles: Ultrasonic Weld Spots</span>
+      <span class="l-purple">↕ Purple Arrow: Recommended Flute Direction</span>
+    </div>
+    <label class="no-print" style="cursor:pointer; font-weight:600;">
+      <input type="checkbox" id="showDims" checked onchange="updateAll()"> Show Dimension Labels
+    </label>
+  </div>
+
+  <div class="svg-wrap" id="svgWrap"></div>
+</div>
+
+<script>
+var cadData = { cuts: [], creases: [], welds: [], w: 0, h: 0 };
+
+function pt(x, y) {
+  return { x: x, y: y };
+}
+
+function toggleFields() {
+  var style = document.getElementById('boxStyle').value;
+  document.getElementById('partitionControls').style.display = (style === 'partition') ? 'grid' : 'none';
+}
+
+function applySheetPreset() {
+  var val = document.getElementById('sheetPreset').value;
+  if (val !== 'custom') {
+    var parts = val.split('x');
+    document.getElementById('sheetW').value = Number(parts[0]);
+    document.getElementById('sheetL').value = Number(parts[1]);
+    updateAll();
+  }
+}
+
+function updateAll() {
+  var style = document.getElementById('boxStyle').value;
+  var L = Number(document.getElementById('L').value) || 600;
+  var W = Number(document.getElementById('W').value) || 400;
+  var H = Number(document.getElementById('H').value) || 350;
+  var T = Number(document.getElementById('T').value) || 4;
+  var tabW = Number(document.getElementById('tabW').value) || 35;
+  var sheetW = Number(document.getElementById('sheetW').value) || 1300;
+  var sheetL = Number(document.getElementById('sheetL').value) || 2000;
+  var gsm = Number(document.getElementById('gsm').value) || 800;
+  var rate = Number(document.getElementById('rate').value) || 135;
+  var joinMethod = document.getElementById('joinMethod').value;
+  var showDims = document.getElementById('showDims').checked;
+
+  var a = T * 2;
+  var cuts = [];
+  var creases = [];
+  var welds = [];
+  var blankW = 0;
+  var blankH = 0;
+
+  if (style === 'rsc1' || style === 'rsc2') {
+    var is2Pc = (style === 'rsc2');
+    var flapH = Math.round((W + a) / 2);
+    var bodyH = H + a * 2;
+    blankH = bodyH + flapH * 2;
+
+    var p1 = L + a;
+    var p2 = W + a;
+    var panels = is2Pc ? [p1, p2] : [p1, p2, p1, p2];
+    var xStarts = [tabW];
+    for (var idx = 0; idx < panels.length; idx++) {
+      xStarts.push(xStarts[idx] + panels[idx]);
+    }
+    blankW = xStarts[xStarts.length - 1];
+
+    var yTop = flapH;
+    var yBot = flapH + bodyH;
+    var slotGap = Math.max(6, T * 1.5);
+
+    cuts.push([pt(tabW, yTop), pt(0, yTop + 12), pt(0, yBot - 12), pt(tabW, yBot)]);
+    creases.push([pt(tabW, yTop), pt(tabW, yBot)]);
+
+    var spotCount = Math.max(3, Math.floor(bodyH / 85));
+    for (var s = 1; s <= spotCount; s++) {
+      welds.push(pt(tabW / 2, yTop + (bodyH / (spotCount + 1)) * s));
+    }
+
+    for (var i = 0; i < panels.length; i++) {
+      var x1 = xStarts[i];
+      var x2 = xStarts[i + 1];
+      var gL = (i === 0) ? 0 : slotGap / 2;
+      var gR = (i === panels.length - 1) ? 0 : slotGap / 2;
+
+      cuts.push([pt(x1 + gL, yTop), pt(x1 + gL, 0), pt(x2 - gR, 0), pt(x2 - gR, yTop)]);
+      creases.push([pt(x1 + gL, yTop), pt(x2 - gR, yTop)]);
+
+      cuts.push([pt(x1 + gL, yBot), pt(x1 + gL, blankH), pt(x2 - gR, blankH), pt(x2 - gR, yBot)]);
+      creases.push([pt(x1 + gL, yBot), pt(x2 - gR, yBot)]);
+
+      if (i < panels.length - 1) {
+        creases.push([pt(x2, yTop), pt(x2, yBot)]);
+      } else {
+        cuts.push([pt(x2, yTop), pt(x2, yBot)]);
+      }
+    }
+  } else if (style === 'tray') {
+    var wall = H + a;
+    blankW = L + wall * 2;
+    blankH = W + wall * 2;
+    var tx1 = wall, tx2 = wall + L;
+    var ty1 = wall, ty2 = wall + W;
+
+    cuts.push([
+      pt(tx1, 0), pt(tx2, 0), pt(tx2, ty1), pt(blankW, ty1), pt(blankW, ty2),
+      pt(tx2, ty2), pt(tx2, blankH), pt(tx1, blankH), pt(tx1, ty2), pt(0, ty2), pt(0, ty1), pt(tx1, ty1), pt(tx1, 0)
+    ]);
+
+    var tSize = Math.min(tabW, wall * 0.85);
+    var corners = [
+      { cx: tx1, cy: ty1, dx: -1, dy: -1 },
+      { cx: tx2, cy: ty1, dx: 1, dy: -1 },
+      { cx: tx1, cy: ty2, dx: -1, dy: 1 },
+      { cx: tx2, cy: ty2, dx: 1, dy: 1 }
+    ];
+    for (var c = 0; c < corners.length; c++) {
+      var cr = corners[c];
+      cuts.push([pt(cr.cx, cr.cy + cr.dy * wall), pt(cr.cx + cr.dx * tSize, cr.cy + cr.dy * wall), pt(cr.cx + cr.dx * tSize, cr.cy)]);
+      creases.push([pt(cr.cx, cr.cy), pt(cr.cx, cr.cy + cr.dy * wall)]);
+      welds.push(pt(cr.cx + cr.dx * (tSize / 2), cr.cy + cr.dy * (wall * 0.35)));
+      welds.push(pt(cr.cx + cr.dx * (tSize / 2), cr.cy + cr.dy * (wall * 0.75)));
+    }
+
+    creases.push([pt(tx1, ty1), pt(tx2, ty1)], [pt(tx1, ty2), pt(tx2, ty2)], [pt(tx1, ty1), pt(tx1, ty2)], [pt(tx2, ty1), pt(tx2, ty2)]);
+  } else if (style === 'partition') {
+    var cols = Number(document.getElementById('cols').value) || 4;
+    var rows = Number(document.getElementById('rows').value) || 3;
+    var pH = Math.max(20, H - 10);
+    var gap = 25;
+    blankW = Math.max(L, W);
+    blankH = pH * 2 + gap;
+
+    cuts.push([pt(0, 0), pt(L, 0), pt(L, pH), pt(0, pH), pt(0, 0)]);
+    for (var col = 1; col < cols; col++) {
+      var sx1 = (L / cols) * col;
+      cuts.push([pt(sx1 - T / 2, 0), pt(sx1 - T / 2, pH / 2), pt(sx1 + T / 2, pH / 2), pt(sx1 + T / 2, 0)]);
+    }
+
+    var y0 = pH + gap;
+    cuts.push([pt(0, y0), pt(W, y0), pt(W, y0 + pH), pt(0, y0 + pH), pt(0, y0)]);
+    for (var row = 1; row < rows; row++) {
+      var sx2 = (W / rows) * row;
+      cuts.push([pt(sx2 - T / 2, y0 + pH), pt(sx2 - T / 2, y0 + pH / 2), pt(sx2 + T / 2, y0 + pH / 2), pt(sx2 + T / 2, y0 + pH)]);
+    }
+  }
+
+  cadData = {
+    cuts: cuts,
+    creases: creases,
+    welds: (joinMethod === 'uw') ? welds : [],
+    w: blankW,
+    h: blankH
+  };
+
+  var fitNormal = Math.floor(sheetW / blankW) * Math.floor(sheetL / blankH);
+  var fitRotated = Math.floor(sheetW / blankH) * Math.floor(sheetL / blankW);
+  var upsPerSheet = Math.max(fitNormal, fitRotated);
+  var blankAreaM2 = (blankW * blankH) / 1000000;
+  var netWeightKg = blankAreaM2 * (gsm / 1000);
+  var sheetAreaM2 = (sheetW * sheetL) / 1000000;
+  var grossWeightKg = upsPerSheet > 0 ? (sheetAreaM2 / upsPerSheet) * (gsm / 1000) : netWeightKg * 1.15;
+  var matCost = grossWeightKg * rate;
+  var mult = (style === 'rsc2') ? ' (×2 pcs/box)' : '';
+
+  var metricsEl = document.getElementById('metrics');
+  metricsEl.innerHTML = '';
+  var items = [
+    { label: 'Blank Size (W × H)', val: blankW + ' × ' + blankH + ' mm' + mult },
+    { label: 'Sheet Yield (Ups)', val: upsPerSheet > 0 ? upsPerSheet + ' pcs / sheet' : 'Exceeds Sheet' },
+    { label: 'Net / Gross Weight', val: netWeightKg.toFixed(3) + ' / ' + grossWeightKg.toFixed(3) + ' kg' },
+    { label: 'Est. Material Cost', val: '₹ ' + matCost.toFixed(2) + ' / piece' }
+  ];
+  for (var m = 0; m < items.length; m++) {
+    var box = document.createElement('div');
+    box.className = 'metric-box';
+    var sp = document.createElement('span');
+    sp.textContent = items[m].label;
+    var st = document.createElement('strong');
+    st.textContent = items[m].val;
+    box.appendChild(sp);
+    box.appendChild(st);
+    metricsEl.appendChild(box);
+  }
+
+  var jc = document.getElementById('jobCardHeader');
+  jc.textContent = 'KRC ENTERPRISES — JOB CARD | Style: ' + style.toUpperCase() +
+    ' | Inner: ' + L + '×' + W + '×' + H + ' mm | PP: ' + T + 'mm (' + gsm + ' GSM)' +
+    ' | Blank: ' + blankW + '×' + blankH + ' mm | Est. Cost: ₹' + matCost.toFixed(2);
+
+  renderSVG(blankW, blankH, cuts, cadData.welds, creases, showDims);
+}
+
+function elSVG(tag, attrs) {
+  var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (var key in attrs) {
+    el.setAttribute(key, attrs[key]);
+  }
+  return el;
+}
+
+function renderSVG(w, h, cuts, welds, creases, showDims) {
+  var wrap = document.getElementById('svgWrap');
+  wrap.innerHTML = '';
+  var pad = showDims ? 65 : 20;
+
+  var svg = elSVG('svg', {
+    id: 'dielineSvg',
+    viewBox: (-pad) + ' ' + (-pad) + ' ' + (w + pad * 2) + ' ' + (h + pad * 2),
+    width: '960'
+  });
+
+  for (var i = 0; i < creases.length; i++) {
+    var c = creases[i];
+    svg.appendChild(elSVG('line', {
+      x1: c[0].x, y1: c[0].y, x2: c[1].x, y2: c[1].y,
+      stroke: '#16a34a', 'stroke-width': '2', 'stroke-dasharray': '10,6'
+    }));
+  }
+
+  for (var j = 0; j < cuts.length; j++) {
+    var pts = cuts[j];
+    var d = '';
+    for (var k = 0; k < pts.length; k++) {
+      d += (k === 0 ? 'M ' : ' L ') + pts[k].x + ' ' + pts[k].y;
+    }
+    svg.appendChild(elSVG('path', {
+      d: d, fill: 'none', stroke: '#dc2626', 'stroke-width': '2.5'
+    }));
+  }
+
+  for (var m = 0; m < welds.length; m++) {
+    var wp = welds[m];
+    svg.appendChild(elSVG('circle', {
+      cx: wp.x, cy: wp.y, r: '5',
+      fill: 'none', stroke: '#2563eb', 'stroke-width': '2'
+    }));
+  }
+
+  var fx = w / 2;
+  var fy = h / 2;
+  svg.appendChild(elSVG('line', {
+    x1: fx, y1: fy - 45, x2: fx, y2: fy + 45,
+    stroke: '#7c3aed', 'stroke-width': '3'
+  }));
+  svg.appendChild(elSVG('polygon', {
+    points: fx + ',' + (fy - 55) + ' ' + (fx - 8) + ',' + (fy - 40) + ' ' + (fx + 8) + ',' + (fy - 40),
+    fill: '#7c3aed'
+  }));
+  svg.appendChild(elSVG('polygon', {
+    points: fx + ',' + (fy + 55) + ' ' + (fx - 8) + ',' + (fy + 40) + ' ' + (fx + 8) + ',' + (fy + 40),
+    fill: '#7c3aed'
+  }));
+  var flTxt = elSVG('text', {
+    x: fx + 12, y: fy + 5, fill: '#7c3aed', 'font-size': '16', 'font-weight': 'bold'
+  });
+  flTxt.textContent = 'FLUTE';
+  svg.appendChild(flTxt);
+
+  if (showDims) {
+    svg.appendChild(elSVG('line', {
+      x1: 0, y1: h + 30, x2: w, y2: h + 30,
+      stroke: '#475569', 'stroke-width': '1.5'
+    }));
+    var wTxt = elSVG('text', {
+      x: w / 2, y: h + 22, fill: '#0f172a', 'font-size': '18', 'font-weight': 'bold', 'text-anchor': 'middle'
+    });
+    wTxt.textContent = 'Total Blank Width: ' + w + ' mm';
+    svg.appendChild(wTxt);
+
+    svg.appendChild(elSVG('line', {
+      x1: -30, y1: 0, x2: -30, y2: h,
+      stroke: '#475569', 'stroke-width': '1.5'
+    }));
+    var hTxt = elSVG('text', {
+      x: -38, y: h / 2, fill: '#0f172a', 'font-size': '18', 'font-weight': 'bold', 'text-anchor': 'middle',
+      transform: 'rotate(-90 ' + (-38) + ' ' + (h / 2) + ')'
+    });
+    hTxt.textContent = 'Total Blank Height: ' + h + ' mm';
+    svg.appendChild(hTxt);
+  }
+
+  wrap.appendChild(svg);
+}
+
+function downloadSVG() {
+  var svgEl = document.getElementById('dielineSvg');
+  if (!svgEl) return;
+  var clone = svgEl.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', cadData.w + 'mm');
+  clone.setAttribute('height', cadData.h + 'mm');
+  clone.setAttribute('viewBox', '0 0 ' + cadData.w + ' ' + cadData.h);
+  var serializer = new XMLSerializer();
+  var source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+  saveFile(source, 'KRC-PP-Dieline-' + cadData.w + 'x' + cadData.h + 'mm.svg', 'image/svg+xml');
+}
+
+function downloadDXF() {
+  var w = cadData.w, h = cadData.h, cuts = cadData.cuts, creases = cadData.creases, welds = cadData.welds;
+  var dxf = '0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+  function addLine(x1, y1, x2, y2, layer) {
+    dxf += '0\nLINE\n8\n' + layer + '\n10\n' + x1 + '\n20\n' + (h - y1) + '\n30\n0\n11\n' + x2 + '\n21\n' + (h - y2) + '\n31\n0\n';
+  }
+  for (var j = 0; j < cuts.length; j++) {
+    var pts = cuts[j];
+    for (var k = 0; k < pts.length - 1; k++) {
+      addLine(pts[k].x, pts[k].y, pts[k + 1].x, pts[k + 1].y, 'CUT');
+    }
+  }
+  for (var i = 0; i < creases.length; i++) {
+    var c = creases[i];
+    addLine(c[0].x, c[0].y, c[1].x, c[1].y, 'CREASE');
+  }
+  for (var m = 0; m < welds.length; m++) {
+    var wp = welds[m];
+    dxf += '0\nCIRCLE\n8\nUW_WELDS\n10\n' + wp.x + '\n20\n' + (h - wp.y) + '\n30\n0\n40\n3.0\n';
+  }
+  dxf += '0\nENDSEC\n0\nEOF\n';
+  saveFile(dxf, 'KRC-PP-Dieline-' + w + 'x' + h + 'mm.dxf', 'application/dxf');
+}
+
+function saveFile(data, name, type) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: type }));
+  a.download = name;
+  a.click();
+}
+
+updateAll();
+</script>
+</body>
+</html>
