@@ -1,180 +1,249 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KR Enterprises — PP Corrugated Box Dieline & Costing Suite</title>
-  <style>
-    :root { --primary: #0b5ed7; --secondary: #198754; --dark: #1e293b; --bg: #f1f5f9; --border: #cbd5e1; }
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: var(--bg); color: var(--dark); }
-    .container { max-width: 1240px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
-    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--bg); padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
-    .header h1 { margin: 0; font-size: 20px; color: var(--primary); }
-    .header span { font-size: 13px; color: #64748b; font-weight: 600; }
-    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; margin: 12px 0 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    label { display: flex; flex-direction: column; font-size: 12px; font-weight: 600; color: #334155; }
-    input, select { margin-top: 4px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 5px; font-size: 14px; background: #fff; color: #0f172a; }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-    .buttons { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
-    button { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; background: var(--primary); color: #fff; transition: opacity 0.15s; }
-    button:hover { opacity: 0.92; }
-    button.green { background: var(--secondary); }
-    button.dark { background: var(--dark); }
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid var(--primary); padding: 10px 12px; border-radius: 6px; }
-    .card.ok { border-left-color: var(--secondary); background: #f0fdf4; }
-    .card.warn { border-left-color: #f59e0b; background: #fffbeb; }
-    .card .lbl { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
-    .card .val { font-size: 16px; font-weight: 700; margin-top: 3px; color: #0f172a; }
-    .card .sub { font-size: 12px; color: #475569; margin-top: 2px; }
-    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; margin-bottom: 10px; padding: 8px 12px; background: #f8fafc; border-radius: 6px; align-items: center; }
-    .cut-dot { color: #e11d48; font-weight: 700; }
-    .crease-dot { color: #16a34a; font-weight: 700; }
-    .uw-dot { color: #0284c7; font-weight: 700; }
-    .flute-dot { color: #7c3aed; font-weight: 700; }
-    .svg-wrap { border: 1px solid var(--border); border-radius: 6px; background: #fff; overflow: auto; padding: 10px; text-align: center; }
-    svg { max-width: 100%; height: auto; max-height: 580px; }
-    .print-only { display: none; }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .container { box-shadow: none; padding: 0; max-width: 100%; }
-      .no-print { display: none !important; }
-      .print-only { display: block; margin-bottom: 12px; border: 1px solid #000; padding: 10px; font-size: 13px; }
-      .svg-wrap { border: none; padding: 0; }
-      svg { max-height: 500px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KR Enterprises — PP Corrugated Box Dieline & Costing Suite</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 20px; }
+  .container {
+    max-width: 1280px; margin: 0 auto; background: #ffffff;
+    border-radius: 10px; padding: 24px 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px;
+  }
+  .header h1 { margin: 0; font-size: 1.35rem; color: #1d4ed8; font-weight: 700; }
+  .header .sub { font-size: 0.85rem; color: #64748b; font-weight: 500; }
+  .section-title {
+    font-size: 0.78rem; font-weight: 700; color: #475569;
+    text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 8px;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 0.78rem; font-weight: 600; color: #334155; }
+  .field input, .field select {
+    padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+    font-size: 0.9rem; color: #0f172a; background: #fff; width: 100%;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: #2563eb; }
+  .buttons { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+  button {
+    padding: 9px 16px; border: none; border-radius: 6px; font-weight: 600;
+    font-size: 0.85rem; cursor: pointer; color: #fff; transition: opacity 0.15s;
+  }
+  button:hover { opacity: 0.92; }
+  .btn-blue { background: #1d4ed8; }
+  .btn-green { background: #15803d; }
+  .btn-dark { background: #1e293b; }
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 16px;
+  }
+  .metric-box span { display: block; font-size: 0.75rem; color: #64748b; }
+  .metric-box strong { font-size: 1.05rem; color: #0f172a; }
+  .legend {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; font-size: 0.82rem; margin-bottom: 12px;
+    padding: 8px 12px; background: #f8fafc; border-radius: 6px;
+  }
+  .legend-items { display: flex; gap: 18px; flex-wrap: wrap; font-weight: 600; }
+  .l-red { color: #dc2626; }
+  .l-green { color: #16a34a; }
+  .l-blue { color: #2563eb; }
+  .l-purple { color: #7c3aed; }
+  .svg-wrap {
+    border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;
+    padding: 16px; overflow: auto; text-align: center; min-height: 360px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  svg { max-width: 100%; height: auto; }
+  .print-only { display: none; }
+  @media print {
+    .no-print { display: none !important; }
+    .print-only { display: block !important; margin-bottom: 12px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; padding: 0; max-width: 100%; }
+  }
+</style>
 </head>
 <body>
+
 <div class="container">
   <div class="header">
     <h1>KR Enterprises — PP Corrugated Box Dieline & Costing Suite</h1>
-    <span>CAD (DXF / SVG) • Ultrasonic Welding • GSM Estimator</span>
+    <div class="sub">CAD (DXF / SVG) • Ultrasonic Welding • GSM Estimator</div>
   </div>
+
   <div class="print-only" id="jobCardHeader"></div>
+
   <div class="no-print">
-    <div class="section-title">1. Box Style & Inner Dimensions</div>
+    <div class="section-title">1. BOX STYLE & INNER DIMENSIONS</div>
     <div class="grid">
-      <label>Box Style
-        <select id="style" onchange="toggleFields()">
-          <option value="rsc1">RSC Standard — 1-Piece (FEFCO 0201)</option>
-          <option value="rsc2" selected>RSC Split — 2-Piece Halves (Large Box)</option>
-          <option value="hsc">HSC Open-Top Bin (FEFCO 0200)</option>
-          <option value="tray">Telescope Tray / Lid (FEFCO 0301)</option>
-          <option value="part">Grid Partitions / Dividers</option>
+      <div class="field">
+        <label>Box Style</label>
+        <select id="boxStyle" onchange="toggleFields(); updateAll();">
+          <option value="rsc1">RSC Standard — 1-Piece</option>
+          <option value="rsc2">RSC Split — 2-Piece</option>
+          <option value="tray">Open Top Tray / Bin</option>
+          <option value="partition">Interlocking Partition Grid</option>
         </select>
-      </label>
-      <label id="lblL">Inner Length L (mm)<input type="number" id="L" value="600" min="10"></label>
-      <label id="lblW">Inner Width W (mm)<input type="number" id="W" value="400" min="10"></label>
-      <label id="lblH">Inner Height H (mm)<input type="number" id="H" value="350" min="10"></label>
-      <label>PP Thickness T (mm)<input type="number" id="T" value="4" step="0.5" min="1"></label>
-      <label id="lblTab">UW / Joint Tab (mm)<input type="number" id="tab" value="35" min="15"></label>
+      </div>
+      <div class="field">
+        <label>Inner Length L (mm)</label>
+        <input type="number" id="L" value="600" min="50" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Inner Width W (mm)</label>
+        <input type="number" id="W" value="400" min="50" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Inner Height H (mm)</label>
+        <input type="number" id="H" value="350" min="30" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>PP Thickness T (mm)</label>
+        <input type="number" id="T" value="4" min="2" max="12" step="0.5" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>UW / Joint Tab (mm)</label>
+        <input type="number" id="tabW" value="35" min="20" max="80" oninput="updateAll()">
+      </div>
     </div>
+
     <div class="grid" id="partitionControls" style="display:none; margin-top:10px;">
-      <label>Cells Along Length<input type="number" id="cellsL" value="3" min="1" max="20"></label>
-      <label>Cells Along Width<input type="number" id="cellsW" value="2" min="1" max="20"></label>
-      <label>Partition Height (mm)<input type="number" id="partH" value="340" min="10"></label>
+      <div class="field">
+        <label>Length Cells (Cols)</label>
+        <input type="number" id="cols" value="4" min="2" max="20" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Width Cells (Rows)</label>
+        <input type="number" id="rows" value="3" min="2" max="20" oninput="updateAll()">
+      </div>
     </div>
-    <div class="section-title">2. Raw Sheet, Ultrasonic Welding & GSM Costing</div>
+
+    <div class="section-title">2. RAW SHEET, ULTRASONIC WELDING & GSM COSTING</div>
     <div class="grid">
-      <label>Raw Sheet Preset
+      <div class="field">
+        <label>Raw Sheet Preset</label>
         <select id="sheetPreset" onchange="applySheetPreset()">
-          <option value="1300x2000" selected>1300 × 2000 mm (Standard)</option>
-          <option value="1220x2440">1220 × 2440 mm (4 × 8 ft)</option>
-          <option value="1220x1830">1220 × 1830 mm (4 × 6 ft)</option>
+          <option value="1300x2000">1300 x 2000 mm (Standard)</option>
+          <option value="1220x2440">1220 x 2440 mm (4x8 ft)</option>
+          <option value="1500x2500">1500 x 2500 mm (Jumbo)</option>
           <option value="custom">Custom Sheet Size</option>
         </select>
-      </label>
-      <label>Sheet Width (mm)<input type="number" id="sheetW" value="1300" min="100"></label>
-      <label>Sheet Length (mm)<input type="number" id="sheetL" value="2000" min="100"></label>
-      <label>PP Sheet GSM (g/m²)<input type="number" id="gsm" value="800" step="50" min="200"></label>
-      <label>PP Rate (₹ / kg)<input type="number" id="rate" value="135" step="1" min="1"></label>
-      <label>Joining Method
-        <select id="joinType">
-          <option value="uw" selected>Ultrasonic Welding (UW)</option>
-          <option value="stitch">Wire Stitching / Glue</option>
-          <option value="none">No Joint Tab (Self-Lock)</option>
+      </div>
+      <div class="field">
+        <label>Sheet Width (mm)</label>
+        <input type="number" id="sheetW" value="1300" min="300" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Sheet Length (mm)</label>
+        <input type="number" id="sheetL" value="2000" min="300" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>PP Sheet GSM (g/m²)</label>
+        <input type="number" id="gsm" value="800" min="250" max="3000" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>PP Rate (₹ / kg)</label>
+        <input type="number" id="rate" value="135" min="1" oninput="updateAll()">
+      </div>
+      <div class="field">
+        <label>Joining Method</label>
+        <select id="joinMethod" onchange="updateAll()">
+          <option value="uw">Ultrasonic Welding (UW)</option>
+          <option value="rivet">Plastic Rivets / Eyelets</option>
+          <option value="staple">Heavy Copper Stitching</option>
         </select>
-      </label>
+      </div>
     </div>
+
     <div class="buttons">
-      <button onclick="downloadSVG()">Download 1:1 SVG</button>
-      <button class="green" onclick="downloadDXF()">Download CAD DXF (mm)</button>
-      <button class="dark" onclick="window.print()">Print Shop-Floor Job Card</button>
+      <button class="btn-blue" onclick="downloadSVG()">Download 1:1 SVG</button>
+      <button class="btn-green" onclick="downloadDXF()">Download CAD DXF (mm)</button>
+      <button class="btn-dark" onclick="window.print()">Print Shop-Floor Job Card</button>
     </div>
   </div>
+
   <div class="metrics" id="metrics"></div>
+
   <div class="legend">
-    <span class="cut-dot">■ Red Solid: Cut Line</span>
-    <span class="crease-dot">┄ Green Dashed: Crease / Score</span>
-    <span class="uw-dot">● Blue Circles: Ultrasonic Weld Spots</span>
-    <span class="flute-dot">↕ Purple Arrow: Recommended Flute Direction</span>
-    <label class="no-print" style="flex-direction:row; align-items:center; gap:6px; margin-left:auto; cursor:pointer;">
-      <input type="checkbox" id="showDims" checked style="margin:0;"> Show Dimension Labels
+    <div class="legend-items">
+      <span class="l-red">■ Red Solid: Cut Line</span>
+      <span class="l-green">--- Green Dashed: Crease / Score</span>
+      <span class="l-blue">● Blue Circles: Ultrasonic Weld Spots</span>
+      <span class="l-purple">↕ Purple Arrow: Recommended Flute Direction</span>
+    </div>
+    <label class="no-print" style="cursor:pointer; font-weight:600;">
+      <input type="checkbox" id="showDims" checked onchange="updateAll()"> Show Dimension Labels
     </label>
   </div>
-  <div class="svg-wrap">
-    <svg id="dieline" xmlns="http://w3.org"></svg>
-  </div>
+
+  <div class="svg-wrap" id="svgWrap"></div>
 </div>
+
 <script>
-  let cutSegments = [], creaseSegments = [], weldPoints = [], dimLabels = [];
-  let blankW = 0, blankH = 0, piecesPerBox = 1;
+let cadData = { cuts: [], creases: [], welds: [], w: 0, h: 0 };
 
-  function toggleFields() {
-    const st = document.getElementById('style').value;
-    document.getElementById('partitionControls').style.display = st === 'part' ? 'grid' : 'none';
-    document.getElementById('lblTab').style.display = (st === 'rsc1' || st === 'rsc2' || st === 'hsc') ? 'flex' : 'none';
-    if (st === 'tray' || st === 'part') {
-      document.getElementById('joinType').value = 'none';
-    } else if (document.getElementById('joinType').value === 'none') {
-      document.getElementById('joinType').value = 'uw';
-    }
-    draw();
+function toggleFields() {
+  const style = document.getElementById('boxStyle').value;
+  document.getElementById('partitionControls').style.display = (style === 'partition') ? 'grid' : 'none';
+}
+
+function applySheetPreset() {
+  const val = document.getElementById('sheetPreset').value;
+  if (val !== 'custom') {
+    const [w, l] = val.split('x').map(Number);
+    document.getElementById('sheetW').value = w;
+    document.getElementById('sheetL').value = l;
+    updateAll();
   }
+}
 
-  function applySheetPreset() {
-    const val = document.getElementById('sheetPreset').value;
-    if (val !== 'custom') {
-      const [w, l] = val.split('x').map(Number);
-      document.getElementById('sheetW').value = w;
-      document.getElementById('sheetL').value = l;
-    }
-    draw();
-  }
+function updateAll() {
+  const style = document.getElementById('boxStyle').value;
+  const L = +document.getElementById('L').value || 600;
+  const W = +document.getElementById('W').value || 400;
+  const H = +document.getElementById('H').value || 350;
+  const T = +document.getElementById('T').value || 4;
+  const tabW = +document.getElementById('tabW').value || 35;
+  const sheetW = +document.getElementById('sheetW').value || 1300;
+  const sheetL = +document.getElementById('sheetL').value || 2000;
+  const gsm = +document.getElementById('gsm').value || 800;
+  const rate = +document.getElementById('rate').value || 135;
+  const joinMethod = document.getElementById('joinMethod').value;
+  const showDims = document.getElementById('showDims').checked;
 
-  function draw() {
-    const style = document.getElementById('style').value;
-    const L = parseFloat(document.getElementById('L').value) || 0;
-    const W = parseFloat(document.getElementById('W').value) || 0;
-    const H = parseFloat(document.getElementById('H').value) || 0;
-    const T = parseFloat(document.getElementById('T').value) || 0;
-    const tab = parseFloat(document.getElementById('tab').value) || 35;
-    const joinType = document.getElementById('joinType').value;
+  // PP Corrugated fold allowance (2x sheet thickness)
+  const a = T * 2;
+  const cuts = [];
+  const creases = [];
+  const welds = [];
+  let blankW = 0, blankH = 0;
 
-    cutSegments = []; creaseSegments = []; weldPoints = []; dimLabels = [];
-    const addCut = (x1, y1, x2, y2) => cutSegments.push({x1, y1, x2, y2});
-    const addCrease = (x1, y1, x2, y2) => creaseSegments.push({x1, y1, x2, y2});
-    const addDim = (x, y, text, vertical = false) => dimLabels.push({x, y, text, vertical});
+  if (style === 'rsc1' || style === 'rsc2') {
+    const is2Pc = style === 'rsc2';
+    const flapH = Math.round((W + a) / 2);
+    const bodyH = H + a * 2;
+    blankH = bodyH + flapH * 2;
 
-    const pL = L + T;
-    const pW = W + T;
-    const pH = H + (2 * T);
-    const flapH = (W / 2) + (T * 0.5);
-    const slot = Math.max(T * 1.5, 5);
+    const p1 = L + a;
+    const p2 = W + a;
+    const panels = is2Pc ? [p1, p2] : [p1, p2, p1, p2];
+    const xStarts = [tabW];
+    panels.forEach((pw, i) => xStarts.push(xStarts[i] + pw));
+    blankW = xStarts[xStarts.length - 1];
 
-    if (style === 'rsc1' || style === 'rsc2' || style === 'hsc') {
-      const is2Pc = style === 'rsc2';
-      const isHSC = style === 'hsc';
-      piecesPerBox = is2Pc ? 2 : 1;
+    const yTop = flapH;
+    const yBot = flapH + bodyH;
+    const slotGap = Math.max(6, T * 1.5);
 
-      const topFlap = isHSC ? 0 : flapH;
-      const botFlap = flapH;
-      const yTop = 0;
-      const yScoreTop = topFlap;
-      const yScoreBot = yScoreTop + pH;
-      const yBot = yScoreBot + botFlap;
-
-      const activeTab = joinType === 'none' ? 0 : tab;
+    // Joint Tab (Left)
