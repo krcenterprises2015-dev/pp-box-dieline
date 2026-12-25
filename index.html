@@ -247,6 +247,275 @@ function updateAll() {
       xStarts.push(xStarts.at(idx) + panels.at(idx));
     }
     blankW = xStarts.at(-1);
+   <script>
+var cadData = { cuts: new Array(), creases: new Array(), welds: new Array(), w: 0, h: 0 };
+
+function pt(x, y) {
+  return { x: x, y: y };
+}
+
+function toggleFields() {
+  var style = document.getElementById('boxStyle').value;
+  document.getElementById('partitionControls').style.display = (style === 'partition') ? 'grid' : 'none';
+}
+
+function applySheetPreset() {
+  var val = document.getElementById('sheetPreset').value;
+  if (val !== 'custom') {
+    var parts = val.split('x');
+    document.getElementById('sheetW').value = Number(parts.at(0));
+    document.getElementById('sheetL').value = Number(parts.at(1));
+    updateAll();
+  }
+}
+
+function updateAll() {
+  var style = document.getElementById('boxStyle').value;
+  var L = Number(document.getElementById('L').value) || 600;
+  var W = Number(document.getElementById('W').value) || 400;
+  var H = Number(document.getElementById('H').value) || 350;
+  var T = Number(document.getElementById('T').value) || 4;
+  var tabW = Number(document.getElementById('tabW').value) || 35;
+  var sheetW = Number(document.getElementById('sheetW').value) || 1300;
+  var sheetL = Number(document.getElementById('sheetL').value) || 2000;
+  var gsm = Number(document.getElementById('gsm').value) || 800;
+  var rate = Number(document.getElementById('rate').value) || 135;
+  var joinMethod = document.getElementById('joinMethod').value;
+  var showDims = document.getElementById('showDims').checked;
+
+  var a = T * 2;
+  var cuts = new Array();
+  var creases = new Array();
+  var welds = new Array();
+  var blankW = 0;
+  var blankH = 0;
+
+  if (style === 'rsc1' || style === 'rsc2') {
+    var is2Pc = (style === 'rsc2');
+    var flapH = Math.round((W + a) / 2);
+    var bodyH = H + a * 2;
+    blankH = bodyH + flapH * 2;
+
+    var p1 = L + a;
+    var p2 = W + a;
+    var panels = is2Pc ? Array.of(p1, p2) : Array.of(p1, p2, p1, p2);
+    var xStarts = Array.of(tabW);
+    for (var idx = 0; idx < panels.length; idx++) {
+      xStarts.push(xStarts.at(idx) + panels.at(idx));
+    }
+    blankW = xStarts.at(-1);
+
+    var yTop = flapH;
+    var yBot = flapH + bodyH;
+    var slotGap = Math.max(6, T * 1.5);
+
+    cuts.push(Array.of(pt(tabW, yTop), pt(0, yTop + 12), pt(0, yBot - 12), pt(tabW, yBot)));
+    creases.push(Array.of(pt(tabW, yTop), pt(tabW, yBot)));
+
+    var spotCount = Math.max(3, Math.floor(bodyH / 85));
+    for (var s = 1; s <= spotCount; s++) {
+      welds.push(pt(tabW / 2, yTop + (bodyH / (spotCount + 1)) * s));
+    }
+
+    for (var i = 0; i < panels.length; i++) {
+      var x1 = xStarts.at(i);
+      var x2 = xStarts.at(i + 1);
+      var gL = (i === 0) ? 0 : slotGap / 2;
+      var gR = (i === panels.length - 1) ? 0 : slotGap / 2;
+
+      cuts.push(Array.of(pt(x1 + gL, yTop), pt(x1 + gL, 0), pt(x2 - gR, 0), pt(x2 - gR, yTop)));
+      creases.push(Array.of(pt(x1 + gL, yTop), pt(x2 - gR, yTop)));
+
+      cuts.push(Array.of(pt(x1 + gL, yBot), pt(x1 + gL, blankH), pt(x2 - gR, blankH), pt(x2 - gR, yBot)));
+      creases.push(Array.of(pt(x1 + gL, yBot), pt(x2 - gR, yBot)));
+
+      if (i < panels.length - 1) {
+        creases.push(Array.of(pt(x2, yTop), pt(x2, yBot)));
+      } else {
+        cuts.push(Array.of(pt(x2, yTop), pt(x2, yBot)));
+      }
+    }
+  } else if (style === 'tray') {
+    var wall = H + a;
+    blankW = L + wall * 2;
+    blankH = W + wall * 2;
+    var tx1 = wall, tx2 = wall + L;
+    var ty1 = wall, ty2 = wall + W;
+
+    cuts.push(Array.of(
+      pt(tx1, 0), pt(tx2, 0), pt(tx2, ty1), pt(blankW, ty1), pt(blankW, ty2),
+      pt(tx2, ty2), pt(tx2, blankH), pt(tx1, blankH), pt(tx1, ty2), pt(0, ty2), pt(0, ty1), pt(tx1, ty1), pt(tx1, 0)
+    ));
+
+    var tSize = Math.min(tabW, wall * 0.85);
+    var corners = Array.of(
+      { cx: tx1, cy: ty1, dx: -1, dy: -1 },
+      { cx: tx2, cy: ty1, dx: 1, dy: -1 },
+      { cx: tx1, cy: ty2, dx: -1, dy: 1 },
+      { cx: tx2, cy: ty2, dx: 1, dy: 1 }
+    );
+    for (var c = 0; c < corners.length; c++) {
+      var cr = corners.at(c);
+      cuts.push(Array.of(pt(cr.cx, cr.cy + cr.dy * wall), pt(cr.cx + cr.dx * tSize, cr.cy + cr.dy * wall), pt(cr.cx + cr.dx * tSize, cr.cy)));
+      creases.push(Array.of(pt(cr.cx, cr.cy), pt(cr.cx, cr.cy + cr.dy * wall)));
+      welds.push(pt(cr.cx + cr.dx * (tSize / 2), cr.cy + cr.dy * (wall * 0.35)));
+      welds.push(pt(cr.cx + cr.dx * (tSize / 2), cr.cy + cr.dy * (wall * 0.75)));
+    }
+
+    creases.push(Array.of(pt(tx1, ty1), pt(tx2, ty1)), Array.of(pt(tx1, ty2), pt(tx2, ty2)), Array.of(pt(tx1, ty1), pt(tx1, ty2)), Array.of(pt(tx2, ty1), pt(tx2, ty2)));
+  } else if (style === 'partition') {
+    var cols = Number(document.getElementById('cols').value) || 4;
+    var rows = Number(document.getElementById('rows').value) || 3;
+    var pH = Math.max(20, H - 10);
+    var gap = 25;
+    blankW = Math.max(L, W);
+    blankH = pH * 2 + gap;
+
+    cuts.push(Array.of(pt(0, 0), pt(L, 0), pt(L, pH), pt(0, pH), pt(0, 0)));
+    for (var col = 1; col < cols; col++) {
+      var sx1 = (L / cols) * col;
+      cuts.push(Array.of(pt(sx1 - T / 2, 0), pt(sx1 - T / 2, pH / 2), pt(sx1 + T / 2, pH / 2), pt(sx1 + T / 2, 0)));
+    }
+
+    var y0 = pH + gap;
+    cuts.push(Array.of(pt(0, y0), pt(W, y0), pt(W, y0 + pH), pt(0, y0 + pH), pt(0, y0)));
+    for (var row = 1; row < rows; row++) {
+      var sx2 = (W / rows) * row;
+      cuts.push(Array.of(pt(sx2 - T / 2, y0 + pH), pt(sx2 - T / 2, y0 + pH / 2), pt(sx2 + T / 2, y0 + pH / 2), pt(sx2 + T / 2, y0 + pH)));
+    }
+  }
+
+  cadData = {
+    cuts: cuts,
+    creases: creases,
+    welds: (joinMethod === 'uw') ? welds : new Array(),
+    w: blankW,
+    h: blankH
+  };
+
+  var fitNormal = Math.floor(sheetW / blankW) * Math.floor(sheetL / blankH);
+  var fitRotated = Math.floor(sheetW / blankH) * Math.floor(sheetL / blankW);
+  var upsPerSheet = Math.max(fitNormal, fitRotated);
+  var blankAreaM2 = (blankW * blankH) / 1000000;
+  var netWeightKg = blankAreaM2 * (gsm / 1000);
+  var sheetAreaM2 = (sheetW * sheetL) / 1000000;
+  var grossWeightKg = upsPerSheet > 0 ? (sheetAreaM2 / upsPerSheet) * (gsm / 1000) : netWeightKg * 1.15;
+  var matCost = grossWeightKg * rate;
+  var mult = (style === 'rsc2') ? ' (×2 pcs/box)' : '';
+
+  var metricsEl = document.getElementById('metrics');
+  metricsEl.textContent = '';
+  var items = Array.of(
+    { label: 'Blank Size (W × H)', val: blankW + ' × ' + blankH + ' mm' + mult },
+    { label: 'Sheet Yield (Ups)', val: upsPerSheet > 0 ? upsPerSheet + ' pcs / sheet' : 'Exceeds Sheet' },
+    { label: 'Net / Gross Weight', val: netWeightKg.toFixed(3) + ' / ' + grossWeightKg.toFixed(3) + ' kg' },
+    { label: 'Est. Material Cost', val: '₹ ' + matCost.toFixed(2) + ' / piece' }
+  );
+  for (var m = 0; m < items.length; m++) {
+    var box = document.createElement('div');
+    box.className = 'metric-box';
+    var sp = document.createElement('span');
+    sp.textContent = items.at(m).label;
+    var st = document.createElement('strong');
+    st.textContent = items.at(m).val;
+    box.appendChild(sp);
+    box.appendChild(st);
+    metricsEl.appendChild(box);
+  }
+
+  var jc = document.getElementById('jobCardHeader');
+  jc.textContent = 'KR ENTERPRISES — JOB CARD | Style: ' + style.toUpperCase() +
+    ' | Inner: ' + L + '×' + W + '×' + H + ' mm | PP: ' + T + 'mm (' + gsm + ' GSM)' +
+    ' | Blank: ' + blankW + '×' + blankH + ' mm | Est. Cost: ₹' + matCost.toFixed(2);
+
+  renderSVG(blankW, blankH, cuts, cadData.welds, creases, showDims);
+}
+
+function svgNS() {
+  return 'http:' + 'https://w3.org';
+}
+
+function elSVG(tag, attrs) {
+  var el = document.createElementNS(svgNS(), tag);
+  for (var key in attrs) {
+    el.setAttribute(key, attrs[key]);
+  }
+  return el;
+}
+
+function renderSVG(w, h, cuts, welds, creases, showDims) {
+  var wrap = document.getElementById('svgWrap');
+  wrap.textContent = '';
+  var pad = showDims ? 65 : 20;
+
+  var svg = elSVG('svg', {
+    id: 'dielineSvg',
+    viewBox: (-pad) + ' ' + (-pad) + ' ' + (w + pad * 2) + ' ' + (h + pad * 2),
+    width: '960'
+  });
+
+  for (var i = 0; i < creases.length; i++) {
+    var c = creases.at(i);
+    svg.appendChild(elSVG('line', {
+      x1: c.at(0).x, y1: c.at(0).y, x2: c.at(1).x, y2: c.at(1).y,
+      stroke: '#16a34a', 'stroke-width': '2', 'stroke-dasharray': '10,6'
+    }));
+  }
+
+  for (var j = 0; j < cuts.length; j++) {
+    var pts = cuts.at(j);
+    var d = '';
+    for (var k = 0; k < pts.length; k++) {
+      d += (k === 0 ? 'M ' : ' L ') + pts.at(k).x + ' ' + pts.at(k).y;
+    }
+    svg.appendChild(elSVG('path', {
+      d: d, fill: 'none', stroke: '#dc2626', 'stroke-width': '2.5'
+    }));
+  }
+
+  for (var m = 0; m < welds.length; m++) {
+    var wp = welds.at(m);
+    svg.appendChild(elSVG('circle', {
+      cx: wp.x, cy: wp.y, r: '5',
+      fill: 'none', stroke: '#2563eb', 'stroke-width': '2'
+    }));
+  }
+
+  var fx = w / 2;
+  var fy = h / 2;
+  svg.appendChild(elSVG('line', {
+    x1: fx, y1: fy - 45, x2: fx, y2: fy + 45,
+    stroke: '#7c3aed', 'stroke-width': '3'
+  }));
+  svg.appendChild(elSVG('polygon', {
+    points: fx + ',' + (fy - 55) + ' ' + (fx - 8) + ',' + (fy - 40) + ' ' + (fx + 8) + ',' + (fy - 40),
+    fill: '#7c3aed'
+  }));
+  svg.appendChild(elSVG('polygon', {
+    points: fx + ',' + (fy + 55) + ' ' + (fx - 8) + ',' + (fy + 40) + ' ' + (fx + 8) + ',' + (fy + 40),
+    fill: '#7c3aed'
+  }));
+  var flTxt = elSVG('text', {
+    x: fx + 12, y: fy + 5, fill: '#7c3aed', 'font-size': '16', 'font-weight': 'bold'
+  });
+  flTxt.textContent = 'FLUTE';
+  svg.appendChild(flTxt);
+
+  if (showDims) {
+    svg.appendChild(elSVG('line', {
+      x1: 0, y1: h + 30, x2: w, y2: h + 30,
+      stroke: '#475569', 'stroke-width': '1.5'
+    }));
+    var wTxt = elSVG('text', {
+      x: w / 2, y: h + 22, fill: '#0f172a', 'font-size': '18', 'font-weight': 'bold', 'text-anchor': 'middle'
+    });
+    wTxt.textContent = 'Total Blank Width: ' + w + ' mm';
+    svg.appendChild(wTxt);
+
+    svg.appendChild(elSVG('line', {
+      x1: -30, y1: 0, x2: -30, y2: h,
+      stroke: '#475569', 'stroke-width': '1.5'
+
 
     var yTop = flapH;
     var yBot = flapH + bodyH;
