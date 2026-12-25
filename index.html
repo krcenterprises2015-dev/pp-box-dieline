@@ -2,194 +2,198 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>PP Corrugated RSC (FEFCO 0201) Dieline Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KR Enterprises — PP Corrugated Box Dieline & Costing Suite</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 20px; background: #f8f9fa; color: #222; }
-    .container { max-width: 1100px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    label { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; }
-    input { margin-top: 4px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-    .buttons { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    button { padding: 10px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; background: #0d6efd; color: #fff; }
-    button.secondary { background: #198754; }
-    .legend { font-size: 13px; margin-bottom: 10px; }
-    .cut-dot { color: #ff0000; font-weight: bold; }
-    .crease-dot { color: #00aa00; font-weight: bold; }
-    svg { width: 100%; height: auto; max-height: 600px; border: 1px solid #ddd; background: #fff; }
+    :root {
+      --primary: #0b5ed7;
+      --secondary: #198754;
+      --dark: #1e293b;
+      --bg: #f1f5f9;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: var(--bg); color: var(--dark); }
+    .container { max-width: 1240px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    
+    /* Header */
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--bg); padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .header h1 { margin: 0; font-size: 20px; color: var(--primary); }
+    .header span { font-size: 13px; color: #64748b; font-weight: 600; }
+
+    /* Control Sections */
+    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; margin: 12px 0 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    label { display: flex; flex-direction: column; font-size: 12px; font-weight: 600; color: #334155; }
+    input, select { margin-top: 4px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 5px; font-size: 14px; background: #fff; color: #0f172a; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    /* Action Buttons */
+    .buttons { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; background: var(--primary); color: #fff; transition: opacity 0.15s; }
+    button:hover { opacity: 0.92; }
+    button.green { background: var(--secondary); }
+    button.dark { background: var(--dark); }
+
+    /* Metrics Dashboard */
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid var(--primary); padding: 10px 12px; border-radius: 6px; }
+    .card.ok { border-left-color: var(--secondary); background: #f0fdf4; }
+    .card.warn { border-left-color: #f59e0b; background: #fffbeb; }
+    .card .lbl { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+    .card .val { font-size: 16px; font-weight: 700; margin-top: 3px; color: #0f172a; }
+    .card .sub { font-size: 12px; color: #475569; margin-top: 2px; }
+
+    /* Legend & Canvas */
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; margin-bottom: 10px; padding: 8px 12px; background: #f8fafc; border-radius: 6px; align-items: center; }
+    .cut-dot { color: #e11d48; font-weight: 700; }
+    .crease-dot { color: #16a34a; font-weight: 700; }
+    .uw-dot { color: #0284c7; font-weight: 700; }
+    .flute-dot { color: #7c3aed; font-weight: 700; }
+    .svg-wrap { border: 1px solid var(--border); border-radius: 6px; background: #fff; overflow: auto; padding: 10px; text-align: center; }
+    svg { max-width: 100%; height: auto; max-height: 580px; }
+
+    /* Print Job Card Formatting */
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; padding: 0; max-width: 100%; }
+      .no-print { display: none !important; }
+      .print-only { display: block; margin-bottom: 12px; border: 1px solid #000; padding: 10px; font-size: 13px; }
+      .svg-wrap { border: none; padding: 0; }
+      svg { max-height: 500px; }
+    }
   </style>
 </head>
 <body>
 <div class="container">
-  <h2>RSC (FEFCO 0201) Dieline Generator — PP Corrugated</h2>
-  <div class="controls">
-    <label>Inner Length (mm)<input type="number" id="L" value="300" min="20"></label>
-    <label>Inner Width (mm)<input type="number" id="W" value="200" min="20"></label>
-    <label>Inner Height (mm)<input type="number" id="H" value="150" min="20"></label>
-    <label>PP Sheet Thickness (mm)<input type="number" id="T" value="3" step="0.5" min="1"></label>
-    <label>Glue/Stitch Tab (mm)<input type="number" id="tab" value="35" min="15"></label>
+  <div class="header">
+    <h1>KR Enterprises — PP Corrugated Box Dieline & Costing Suite</h1>
+    <span>CAD (DXF / SVG) • Ultrasonic Welding • GSM Estimator</span>
   </div>
 
-  <div class="buttons">
-    <button onclick="downloadSVG()">Download SVG (1:1 mm)</button>
-    <button class="secondary" onclick="downloadDXF()">Download DXF (CAD / Die-Maker)</button>
+  <div class="print-only" id="jobCardHeader"></div>
+
+  <div class="no-print">
+    <div class="section-title">1. Box Style & Inner Dimensions</div>
+    <div class="grid">
+      <label>Box Style
+        <select id="style" onchange="toggleFields()">
+          <option value="rsc1">RSC Standard — 1-Piece (FEFCO 0201)</option>
+          <option value="rsc2" selected>RSC Split — 2-Piece Halves (Large Box)</option>
+          <option value="hsc">HSC Open-Top Bin (FEFCO 0200)</option>
+          <option value="tray">Telescope Tray / Lid (FEFCO 0301)</option>
+          <option value="part">Grid Partitions / Dividers</option>
+        </select>
+      </label>
+      <label id="lblL">Inner Length L (mm)<input type="number" id="L" value="600" min="10"></label>
+      <label id="lblW">Inner Width W (mm)<input type="number" id="W" value="400" min="10"></label>
+      <label id="lblH">Inner Height H (mm)<input type="number" id="H" value="350" min="10"></label>
+      <label>PP Thickness T (mm)<input type="number" id="T" value="4" step="0.5" min="1"></label>
+      <label id="lblTab">UW / Joint Tab (mm)<input type="number" id="tab" value="35" min="15"></label>
+    </div>
+
+    <div class="grid" id="partitionControls" style="display:none; margin-top:10px;">
+      <label>Cells Along Length<input type="number" id="cellsL" value="3" min="1" max="20"></label>
+      <label>Cells Along Width<input type="number" id="cellsW" value="2" min="1" max="20"></label>
+      <label>Partition Height (mm)<input type="number" id="partH" value="340" min="10"></label>
+    </div>
+
+    <div class="section-title">2. Raw Sheet, Ultrasonic Welding & GSM Costing</div>
+    <div class="grid">
+      <label>Raw Sheet Preset
+        <select id="sheetPreset" onchange="applySheetPreset()">
+          <option value="1300x2000" selected>1300 × 2000 mm (Standard)</option>
+          <option value="1220x2440">1220 × 2440 mm (4 × 8 ft)</option>
+          <option value="1220x1830">1220 × 1830 mm (4 × 6 ft)</option>
+          <option value="custom">Custom Sheet Size</option>
+        </select>
+      </label>
+      <label>Sheet Width (mm)<input type="number" id="sheetW" value="1300" min="100"></label>
+      <label>Sheet Length (mm)<input type="number" id="sheetL" value="2000" min="100"></label>
+      <label>PP Sheet GSM (g/m²)<input type="number" id="gsm" value="800" step="50" min="200"></label>
+      <label>PP Rate (₹ / kg)<input type="number" id="rate" value="135" step="1" min="1"></label>
+      <label>Joining Method
+        <select id="joinType">
+          <option value="uw" selected>Ultrasonic Welding (UW)</option>
+          <option value="stitch">Wire Stitching / Glue</option>
+          <option value="none">No Joint Tab (Self-Lock)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="buttons">
+      <button onclick="downloadSVG()">Download 1:1 SVG</button>
+      <button class="green" onclick="downloadDXF()">Download CAD DXF (mm)</button>
+      <button class="dark" onclick="window.print()">Print Shop-Floor Job Card</button>
+    </div>
   </div>
+
+  <div class="metrics" id="metrics"></div>
 
   <div class="legend">
-    <span class="cut-dot">■ Red Solid:</span> Cut Line &nbsp;&nbsp;|&nbsp;&nbsp;
-    <span class="crease-dot">┄ Green Dashed:</span> Crease / Score Line &nbsp;&nbsp;|&nbsp;&nbsp;
-    <span id="sheetSize"></span>
+    <span class="cut-dot">■ Red Solid: Cut Line</span>
+    <span class="crease-dot">┄ Green Dashed: Crease / Score</span>
+    <span class="uw-dot">● Blue Circles: Ultrasonic Weld Spots</span>
+    <span class="flute-dot">↕ Purple Arrow: Recommended Flute Direction</span>
+    <label class="no-print" style="flex-direction:row; align-items:center; gap:6px; margin-left:auto; cursor:pointer;">
+      <input type="checkbox" id="showDims" checked style="margin:0;"> Show Dimension Labels
+    </label>
   </div>
 
-  <svg id="dieline" xmlns="http://w3.org"></svg>
+  <div class="svg-wrap">
+    <svg id="dieline" xmlns="http://w3.org"></svg>
+  </div>
 </div>
 
 <script>
-  let cutSegments = [];
-  let creaseSegments = [];
-  let totalW = 0, totalH = 0;
+  let cutSegments = [], creaseSegments = [], weldPoints = [], dimLabels = [];
+  let blankW = 0, blankH = 0, piecesPerBox = 1, activeSubView = "";
+
+  function toggleFields() {
+    const st = document.getElementById('style').value;
+    document.getElementById('partitionControls').style.display = st === 'part' ? 'grid' : 'none';
+    document.getElementById('lblTab').style.display = (st === 'rsc1' || st === 'rsc2' || st === 'hsc') ? 'flex' : 'none';
+    if (st === 'tray' || st === 'part') {
+      document.getElementById('joinType').value = 'none';
+    } else if (document.getElementById('joinType').value === 'none') {
+      document.getElementById('joinType').value = 'uw';
+    }
+    draw();
+  }
+
+  function applySheetPreset() {
+    const val = document.getElementById('sheetPreset').value;
+    if (val !== 'custom') {
+      const [w, l] = val.split('x').map(Number);
+      document.getElementById('sheetW').value = w;
+      document.getElementById('sheetL').value = l;
+    }
+    draw();
+  }
 
   function draw() {
+    const style = document.getElementById('style').value;
     const L = parseFloat(document.getElementById('L').value) || 0;
     const W = parseFloat(document.getElementById('W').value) || 0;
     const H = parseFloat(document.getElementById('H').value) || 0;
     const T = parseFloat(document.getElementById('T').value) || 0;
     const tab = parseFloat(document.getElementById('tab').value) || 35;
+    const joinType = document.getElementById('joinType').value;
 
-    // PP Corrugated Panel Allowances (Score-to-score dimensions)
-    const pL = L + T;        // Length panel allowance
-    const pW = W + T;        // Width panel allowance
-    const pH = H + (2 * T);  // Height allowance for top & bottom flap thickness
-    const flapH = (W / 2) + (T * 0.5); // Standard meeting outer flaps
-    const slot = Math.max(T * 1.5, 4); // Slot gap to prevent PP bunching
-
-    // X coordinates of vertical score lines
-    const x0 = 0;
-    const x1 = tab;
-    const x2 = x1 + pL;
-    const x3 = x2 + pW;
-    const x4 = x3 + pL;
-    const x5 = x4 + pW;
-
-    // Y coordinates
-    const yTop = 0;
-    const yScoreTop = flapH;
-    const yScoreBot = yScoreTop + pH;
-    const yBot = yScoreBot + flapH;
-
-    totalW = x5;
-    totalH = yBot;
-    document.getElementById('sheetSize').textContent = `Blank Sheet Size: ${totalW.toFixed(1)} mm × ${totalH.toFixed(1)} mm`;
-
-    cutSegments = [];
-    creaseSegments = [];
-
+    cutSegments = []; creaseSegments = []; weldPoints = []; dimLabels = [];
     const addCut = (x1, y1, x2, y2) => cutSegments.push({x1, y1, x2, y2});
     const addCrease = (x1, y1, x2, y2) => creaseSegments.push({x1, y1, x2, y2});
+    const addDim = (x, y, text, vertical = false) => dimLabels.push({x, y, text, vertical});
 
-    // Glue/Stitch Tab (Tapered by 5mm top & bottom)
-    addCut(x1, yScoreTop, x0, yScoreTop + 5);
-    addCut(x0, yScoreTop + 5, x0, yScoreBot - 5);
-    addCut(x0, yScoreBot - 5, x1, yScoreBot);
+    const pL = L + T;
+    const pW = W + T;
+    const pH = H + (2 * T);
+    const flapH = (W / 2) + (T * 0.5);
+    const slot = Math.max(T * 1.5, 5);
 
-    // Top & Bottom Horizontal Creases
-    addCrease(x1, yScoreTop, x5, yScoreTop);
-    addCrease(x1, yScoreBot, x5, yScoreBot);
+    if (style === 'rsc1' || style === 'rsc2' || style === 'hsc') {
+      const is2Pc = style === 'rsc2';
+      const isHSC = style === 'hsc';
+      piecesPerBox = is2Pc ? 2 : 1;
 
-    // Vertical Body Creases
-    addCrease(x1, yScoreTop, x1, yScoreBot);
-    addCrease(x2, yScoreTop, x2, yScoreBot);
-    addCrease(x3, yScoreTop, x3, yScoreBot);
-    addCrease(x4, yScoreTop, x4, yScoreBot);
-
-    // Panels & Flaps (4 panels: L1, W1, L2, W2)
-    const panels = [
-      { start: x1, end: x2, leftSlot: false, rightSlot: true },
-      { start: x2, end: x3, leftSlot: true,  rightSlot: true },
-      { start: x3, end: x4, leftSlot: true,  rightSlot: true },
-      { start: x4, end: x5, leftSlot: true,  rightSlot: false }
-    ];
-
-    panels.forEach(p => {
-      const fx1 = p.leftSlot ? p.start + slot / 2 : p.start;
-      const fx2 = p.rightSlot ? p.end - slot / 2 : p.end;
-
-      // Top flap outline
-      addCut(fx1, yScoreTop, fx1, yTop);
-      addCut(fx1, yTop, fx2, yTop);
-      addCut(fx2, yTop, fx2, yScoreTop);
-
-      // Bottom flap outline
-      addCut(fx1, yScoreBot, fx1, yBot);
-      addCut(fx1, yBot, fx2, yBot);
-      addCut(fx2, yBot, fx2, yScoreBot);
-
-      // Horizontal slot base cuts
-      if (p.leftSlot) {
-        addCut(p.start, yScoreTop, fx1, yScoreTop);
-        addCut(p.start, yScoreBot, fx1, yScoreBot);
-      }
-      if (p.rightSlot) {
-        addCut(fx2, yScoreTop, p.end, yScoreTop);
-        addCut(fx2, yScoreBot, p.end, yScoreBot);
-      }
-    });
-
-    // Right outer edge cut
-    addCut(x5, yScoreTop, x5, yScoreBot);
-
-    renderSVG();
-  }
-
-  function renderSVG() {
-    const svg = document.getElementById('dieline');
-    const pad = 20;
-    svg.setAttribute('width', `${totalW}mm`);
-    svg.setAttribute('height', `${totalH}mm`);
-    svg.setAttribute('viewBox', `${-pad} ${-pad} ${totalW + pad * 2} ${totalH + pad * 2}`);
-
-    let html = `<g id="CUT" stroke="#ff0000" stroke-width="1" fill="none">`;
-    cutSegments.forEach(s => {
-      html += `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" />`;
-    });
-    html += `</g><g id="CREASE" stroke="#00aa00" stroke-width="0.8" stroke-dasharray="4,3" fill="none">`;
-    creaseSegments.forEach(s => {
-      html += `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" />`;
-    });
-    html += `</g>`;
-    svg.innerHTML = html;
-  }
-
-  function downloadSVG() {
-    const svgData = new XMLSerializer().serializeToString(document.getElementById('dieline'));
-    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-    triggerDownload(blob, 'RSC-FEFCO-0201-Dieline.svg');
-  }
-
-  function downloadDXF() {
-    // Minimal standard R12 DXF with separate CUT and CREASE layers in millimeters
-    let dxf = "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
-    const lineEntity = (s, layer, color) =>
-      `0\nLINE\n8\n${layer}\n62\n${color}\n10\n${s.x1.toFixed(3)}\n20\n${(totalH - s.y1).toFixed(3)}\n30\n0.0\n11\n${s.x2.toFixed(3)}\n21\n${(totalH - s.y2).toFixed(3)}\n31\n0.0\n`;
-
-    cutSegments.forEach(s => dxf += lineEntity(s, "CUT", 1));       // Color 1 = Red
-    creaseSegments.forEach(s => dxf += lineEntity(s, "CREASE", 3)); // Color 3 = Green
-    dxf += "0\nENDSEC\n0\nEOF\n";
-
-    const blob = new Blob([dxf], { type: 'application/dxf' });
-    triggerDownload(blob, 'RSC-FEFCO-0201-Dieline.dxf');
-  }
-
-  function triggerDownload(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  document.querySelectorAll('input').forEach(inp => inp.addEventListener('input', draw));
-  draw();
-</script>
-</body>
-</html>
