@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KRC Enterprises — PP Corrugated Box Dieline & Costing Suite</title>
+<title>KR Enterprises — PP Corrugated Box Dieline & Costing Suite</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 20px; }
@@ -193,6 +193,10 @@
 <script>
 var cadData = { cuts: [], creases: [], welds: [], w: 0, h: 0 };
 
+function pt(x, y) {
+  return { x: x, y: y };
+}
+
 function toggleFields() {
   var style = document.getElementById('boxStyle').value;
   document.getElementById('partitionControls').style.display = (style === 'partition') ? 'grid' : 'none';
@@ -202,8 +206,8 @@ function applySheetPreset() {
   var val = document.getElementById('sheetPreset').value;
   if (val !== 'custom') {
     var parts = val.split('x');
-    document.getElementById('sheetW').value = Number(parts[0]);
-    document.getElementById('sheetL').value = Number(parts[1]);
+    document.getElementById('sheetW').value = Number(parts.at(0));
+    document.getElementById('sheetL').value = Number(parts.at(1));
     updateAll();
   }
 }
@@ -240,11 +244,9 @@ function updateAll() {
     var panels = is2Pc ? [p1, p2] : [p1, p2, p1, p2];
     var xStarts = [tabW];
     for (var idx = 0; idx < panels.length; idx++) {
-      xStarts.push(xStarts[idx] + panels[idx]);
+      xStarts.push(xStarts.at(idx) + panels.at(idx));
     }
-    blankW = xStarts[xStarts.length - 1];
+    blankW = xStarts.at(-1);
 
     var yTop = flapH;
     var yBot = flapH + bodyH;
-    var slotGap = Math.max(6, T * 1.5);
-
