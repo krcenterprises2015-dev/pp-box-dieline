@@ -5,37 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KR Enterprises — PP Corrugated Box Dieline & Costing Suite</title>
   <style>
-    :root {
-      --primary: #0b5ed7;
-      --secondary: #198754;
-      --dark: #1e293b;
-      --bg: #f1f5f9;
-      --border: #cbd5e1;
-    }
+    :root { --primary: #0b5ed7; --secondary: #198754; --dark: #1e293b; --bg: #f1f5f9; --border: #cbd5e1; }
     * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: var(--bg); color: var(--dark); }
     .container { max-width: 1240px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
-    
-    /* Header */
     .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--bg); padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
     .header h1 { margin: 0; font-size: 20px; color: var(--primary); }
     .header span { font-size: 13px; color: #64748b; font-weight: 600; }
-
-    /* Control Sections */
     .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; margin: 12px 0 8px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     label { display: flex; flex-direction: column; font-size: 12px; font-weight: 600; color: #334155; }
     input, select { margin-top: 4px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 5px; font-size: 14px; background: #fff; color: #0f172a; }
     input:focus, select:focus { outline: none; border-color: var(--primary); }
-
-    /* Action Buttons */
     .buttons { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
     button { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; background: var(--primary); color: #fff; transition: opacity 0.15s; }
     button:hover { opacity: 0.92; }
     button.green { background: var(--secondary); }
     button.dark { background: var(--dark); }
-
-    /* Metrics Dashboard */
     .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .card { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid var(--primary); padding: 10px 12px; border-radius: 6px; }
     .card.ok { border-left-color: var(--secondary); background: #f0fdf4; }
@@ -43,8 +29,6 @@
     .card .lbl { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; }
     .card .val { font-size: 16px; font-weight: 700; margin-top: 3px; color: #0f172a; }
     .card .sub { font-size: 12px; color: #475569; margin-top: 2px; }
-
-    /* Legend & Canvas */
     .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; margin-bottom: 10px; padding: 8px 12px; background: #f8fafc; border-radius: 6px; align-items: center; }
     .cut-dot { color: #e11d48; font-weight: 700; }
     .crease-dot { color: #16a34a; font-weight: 700; }
@@ -52,8 +36,6 @@
     .flute-dot { color: #7c3aed; font-weight: 700; }
     .svg-wrap { border: 1px solid var(--border); border-radius: 6px; background: #fff; overflow: auto; padding: 10px; text-align: center; }
     svg { max-width: 100%; height: auto; max-height: 580px; }
-
-    /* Print Job Card Formatting */
     .print-only { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
@@ -71,9 +53,7 @@
     <h1>KR Enterprises — PP Corrugated Box Dieline & Costing Suite</h1>
     <span>CAD (DXF / SVG) • Ultrasonic Welding • GSM Estimator</span>
   </div>
-
   <div class="print-only" id="jobCardHeader"></div>
-
   <div class="no-print">
     <div class="section-title">1. Box Style & Inner Dimensions</div>
     <div class="grid">
@@ -92,13 +72,11 @@
       <label>PP Thickness T (mm)<input type="number" id="T" value="4" step="0.5" min="1"></label>
       <label id="lblTab">UW / Joint Tab (mm)<input type="number" id="tab" value="35" min="15"></label>
     </div>
-
     <div class="grid" id="partitionControls" style="display:none; margin-top:10px;">
       <label>Cells Along Length<input type="number" id="cellsL" value="3" min="1" max="20"></label>
       <label>Cells Along Width<input type="number" id="cellsW" value="2" min="1" max="20"></label>
       <label>Partition Height (mm)<input type="number" id="partH" value="340" min="10"></label>
     </div>
-
     <div class="section-title">2. Raw Sheet, Ultrasonic Welding & GSM Costing</div>
     <div class="grid">
       <label>Raw Sheet Preset
@@ -121,16 +99,13 @@
         </select>
       </label>
     </div>
-
     <div class="buttons">
       <button onclick="downloadSVG()">Download 1:1 SVG</button>
       <button class="green" onclick="downloadDXF()">Download CAD DXF (mm)</button>
       <button class="dark" onclick="window.print()">Print Shop-Floor Job Card</button>
     </div>
   </div>
-
   <div class="metrics" id="metrics"></div>
-
   <div class="legend">
     <span class="cut-dot">■ Red Solid: Cut Line</span>
     <span class="crease-dot">┄ Green Dashed: Crease / Score</span>
@@ -140,15 +115,13 @@
       <input type="checkbox" id="showDims" checked style="margin:0;"> Show Dimension Labels
     </label>
   </div>
-
   <div class="svg-wrap">
     <svg id="dieline" xmlns="http://w3.org"></svg>
   </div>
 </div>
-
 <script>
   let cutSegments = [], creaseSegments = [], weldPoints = [], dimLabels = [];
-  let blankW = 0, blankH = 0, piecesPerBox = 1, activeSubView = "";
+  let blankW = 0, blankH = 0, piecesPerBox = 1;
 
   function toggleFields() {
     const st = document.getElementById('style').value;
@@ -197,3 +170,11 @@
       const isHSC = style === 'hsc';
       piecesPerBox = is2Pc ? 2 : 1;
 
+      const topFlap = isHSC ? 0 : flapH;
+      const botFlap = flapH;
+      const yTop = 0;
+      const yScoreTop = topFlap;
+      const yScoreBot = yScoreTop + pH;
+      const yBot = yScoreBot + botFlap;
+
+      const activeTab = joinType === 'none' ? 0 : tab;
