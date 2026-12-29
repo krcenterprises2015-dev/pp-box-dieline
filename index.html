@@ -151,22 +151,22 @@
         <select id="boxStyle" onchange="toggleFields(); updateAll();">
           <option value="rsc1">RSC Standard — 1-Piece</option>
           <option value="rsc2">RSC Split — 2-Piece</option>
-          <option value="tote">Industrial Tote Bin (U-Shape + 2 Sides + Weld)</option>
+          <option value="tote" selected>Industrial Tote Bin (U-Shape + 2 Sides + Weld)</option>
           <option value="partition">Interlocking Partition Grid</option>
           <option value="separator">Separator Sheet (Cut Sheet Requirement)</option>
         </select>
       </div>
       <div class="field">
         <label for="L">Inner Length L (mm)</label>
-        <input type="number" id="L" value="1000" min="50" oninput="updateAll()">
+        <input type="number" id="L" value="780" min="50" oninput="updateAll()">
       </div>
       <div class="field">
         <label for="W">Inner Width W (mm)</label>
-        <input type="number" id="W" value="600" min="50" oninput="updateAll()">
+        <input type="number" id="W" value="740" min="50" oninput="updateAll()">
       </div>
       <div class="field">
         <label for="H">Inner Height H (mm)</label>
-        <input type="number" id="H" value="300" min="30" oninput="updateAll()">
+        <input type="number" id="H" value="125" min="30" oninput="updateAll()">
       </div>
     </div>
 
@@ -235,7 +235,7 @@
 
     <div class="sub-panel" id="toteControls" style="display:none;">
       <div class="sub-panel-title">Industrial Tote Bin — Outer 3-Side Weld, U-Sheet &amp; Inner U + Sides</div>
-      <div class="grid-5">
+      <div class="grid-6">
         <div class="field">
           <label for="toteWeldAllowance">Outer Side Weld Allow. / Side (mm)</label>
           <input type="number" id="toteWeldAllowance" value="30" min="0" max="150" step="5" oninput="updateAll()">
@@ -247,6 +247,10 @@
             <option value="yes">Force Include Inner U + Sides</option>
             <option value="no">Outer Only (No Inner Set)</option>
           </select>
+        </div>
+        <div class="field">
+          <label for="toteInnerOffset">Inner Wall Clearance (mm)</label>
+          <input type="number" id="toteInnerOffset" value="5" min="0" max="30" step="1" oninput="updateAll()">
         </div>
         <div class="field">
           <label for="handlePreset">Die-Cut Handle (W &times; H mm)</label>
@@ -339,7 +343,7 @@
         <label for="layerMode">Sheet Construction</label>
         <select id="layerMode" onchange="toggleLayerFields(); updateAll();">
           <option value="single">Single Layer Sheet</option>
-          <option value="dual_same">2-Layer Sheet (Same GSM)</option>
+          <option value="dual_same" selected>2-Layer Sheet (Same GSM)</option>
           <option value="dual_diff">2-Layer Sheet (Different GSM)</option>
         </select>
       </div>
@@ -368,6 +372,8 @@
         <label for="cornerWeldFormula">Corner Length Formula</label>
         <select id="cornerWeldFormula" onchange="updateAll()">
           <option value="4xHx100" selected>Separate: 4 &times; (H &times; 100 mm)</option>
+          <option value="without_separate">Without Separate (Included in Sheet / Folded)</option>
+          <option value="none">No Corner Required (None)</option>
         </select>
       </div>
       <div class="field">
@@ -623,6 +629,101 @@
     cuts.push([pt(x, y), pt(x + w, y), pt(x + w, y + h), pt(x, y + h), pt(x, y)]);
   }
 
+  // Guillotine / Free-Rect 2D Bin Packing (supports rotation & residual side-strip packing)
+  function packFreeRects(rects, binW, binH, preferVertical) {
+    var sorted = rects.slice().sort(function (a, b) {
+      return (b.w * b.h) - (a.w * a.h);
+    });
+    var free = [{ x: 0, y: 0, w: binW, h: binH }];
+    for (var i = 0; i < sorted.length; i++) {
+      var r = sorted[i];
+      var bestIdx = -1, bestRot = false, bestScore = Infinity;
+      for (var f = 0; f < free.length; f++) {
+        var fr = free[f];
+        if (r.w <= fr.w && r.h <= fr.h) {
+          var s1 = Math.min(fr.w - r.w, fr.h - r.h);
+          if (s1 < bestScore) { bestScore = s1; bestIdx = f; bestRot = false; }
+        }
+        if (r.h <= fr.w && r.w <= fr.h) {
+          var s2 = Math.min(fr.w - r.h, fr.h - r.w);
+          if (s2 < bestScore) { bestScore = s2; bestIdx = f; bestRot = true; }
+        }
+      }
+      if (bestIdx === -1) return false;
+      var chosen = free.splice(bestIdx, 1)[0];
+      var pw = bestRot ? r.h : r.w;
+      var ph = bestRot ? r.w : r.h;
+      var remW = chosen.w - pw;
+      var remH = chosen.h - ph;
+      // Split leftover L-shape into two non-overlapping rectangles
+      if (preferVertical ? (remW * chosen.h >= chosen.w * remH) : (remW > remH)) {
+        if (remW > 0) free.push({ x: chosen.x + pw, y: chosen.y, w: remW, h: chosen.h });
+        if (remH > 0) free.push({ x: chosen.x, y: chosen.y + ph, w: pw, h: remH });
+      } else {
+        if (remH > 0) free.push({ x: chosen.x, y: chosen.y + ph, w: chosen.w, h: remH });
+        if (remW > 0) free.push({ x: chosen.x + pw, y: chosen.y, w: remW, h: ph });
+      }
+    }
+    return true;
+  }
+
+  // Additional strip/column packer: keeps the full residual strip intact for rotated side panels
+  function packFreeRectsBestArea(rects, binW, binH) {
+    var sorted = rects.slice().sort(function (a, b) {
+      return Math.max(b.w, b.h) - Math.max(a.w, a.h) || (b.w * b.h) - (a.w * a.h);
+    });
+    var free = [{ x: 0, y: 0, w: binW, h: binH }];
+    for (var i = 0; i < sorted.length; i++) {
+      var r = sorted[i];
+      var bestIdx = -1, bestRot = false, bestScore = Infinity;
+      for (var f = 0; f < free.length; f++) {
+        var fr = free[f];
+        if (r.w <= fr.w && r.h <= fr.h) {
+          var s1 = fr.w * fr.h - r.w * r.h;
+          if (s1 < bestScore) { bestScore = s1; bestIdx = f; bestRot = false; }
+        }
+        if (r.h <= fr.w && r.w <= fr.h) {
+          var s2 = fr.w * fr.h - r.w * r.h;
+          if (s2 < bestScore) { bestScore = s2; bestIdx = f; bestRot = true; }
+        }
+      }
+      if (bestIdx === -1) return false;
+      var chosen = free.splice(bestIdx, 1)[0];
+      var pw = bestRot ? r.h : r.w;
+      var ph = bestRot ? r.w : r.h;
+      var remW = chosen.w - pw;
+      var remH = chosen.h - ph;
+      // Always split vertically first to preserve full-height side strips
+      if (remW > 0) free.push({ x: chosen.x + pw, y: chosen.y, w: remW, h: chosen.h });
+      if (remH > 0) free.push({ x: chosen.x, y: chosen.y + ph, w: pw, h: remH });
+    }
+    return true;
+  }
+
+  function canPackRects(rects, binW, binH) {
+    return packFreeRects(rects, binW, binH, true) ||
+           packFreeRects(rects, binW, binH, false) ||
+           packFreeRects(rects, binH, binW, true) ||
+           packFreeRects(rects, binH, binW, false) ||
+           packFreeRectsBestArea(rects, binW, binH) ||
+           packFreeRectsBestArea(rects, binH, binW);
+  }
+
+  function maxSetsInSheet(unitRects, binW, binH) {
+    if (!unitRects || unitRects.length === 0) return 0;
+    var count = 0;
+    var acc = [];
+    while (count < 50) {
+      acc = acc.concat(unitRects);
+      if (canPackRects(acc, binW, binH)) {
+        count++;
+      } else {
+        break;
+      }
+    }
+    return count;
+  }
+
   function updateAll() {
     try {
       var styleEl = document.getElementById('boxStyle');
@@ -683,8 +784,13 @@
       var transportMode = document.getElementById('transportMode').value;
       var transportCharge = Math.max(0, Number(document.getElementById('transportCharge').value) || 0);
 
-      var cornerLenTotal = 4 * H * 100;
-      var cornerInfoText = '4 × (' + H + ' × 100) = ' + cornerLenTotal + ' mm² (' + (cornerLenTotal / 1000000).toFixed(4) + ' m²)';
+      var cornerFormulaMode = document.getElementById('cornerWeldFormula').value;
+      var cornerLenTotal = (cornerFormulaMode === '4xHx100') ? (4 * H * 100) : 0;
+      var cornerInfoText = (cornerFormulaMode === '4xHx100')
+        ? ('4 × (' + H + ' × 100) = ' + cornerLenTotal + ' mm² (' + (cornerLenTotal / 1000000).toFixed(4) + ' m²)')
+        : (cornerFormulaMode === 'without_separate'
+          ? '0 mm² (Without Separate — Integrated / Folded in Main Sheet)'
+          : '0 mm² (No Corner Required)');
       var rscCI = document.getElementById('rscCornerLenInfo');
       if (rscCI) rscCI.textContent = cornerInfoText;
       var toteCI = document.getElementById('toteCornerLenInfo');
@@ -701,7 +807,8 @@
       var cuts = [], creases = [], welds = [], rivetHoles = [], overlays = [];
       var blankW = 0, blankH = 0;
       var extraAccessoryCost = 0, extraPartitionWt = 0, extraPartitionCost = 0;
-      var toteTotalAreaM2 = 0, toteInnerUActive = false;
+      var toteTotalAreaM2 = 0, toteOuterAreaM2 = 0, toteInnerAreaM2 = 0, toteInnerUActive = false, toteOneSheetFits = false, toteInnerOffsetVal = 5;
+      var toteOuterUps = 0, toteInnerUps = 0, toteCombinedUps = 0;
       var partitionGridAreaM2 = 0, partitionSheetsOrder = 0, partitionDetailText = '';
 
       if (style === 'rsc1' || style === 'rsc2') {
@@ -778,28 +885,56 @@
           }
         }
 
+        toteInnerOffsetVal = Math.max(0, Number(document.getElementById('toteInnerOffset').value) || 0);
+        var L_in = Math.max(10, L - toteInnerOffsetVal);
+        var W_in = Math.max(10, W - toteInnerOffsetVal);
+        var H_in = Math.max(10, H - toteInnerOffsetVal);
+        var uSpanIn = H_in + W_in + H_in;
+        toteOuterAreaM2 = ((uLen * uSpan) + (2 * sideW * sideH)) / 1000000;
+
         var innerAreaM2 = 0, innerX = sideW * 2 + sideGapX * 2;
+        var toteRects = [
+          { w: uLen, h: uSpan },
+          { w: sideW, h: sideH },
+          { w: sideW, h: sideH }
+        ];
         if (toteInnerUActive) {
-          addRectCut(cuts, innerX, 0, L, uSpan);
-          creases.push([pt(innerX, H), pt(innerX + L, H)]);
-          creases.push([pt(innerX, H + W), pt(innerX + L, H + W)]);
-          overlays.push({ x: innerX, y: 0, w: L, h: uSpan, label: 'INNER U (NO WELD ' + L + '×' + uSpan + ')' });
+          addRectCut(cuts, innerX, 0, L_in, uSpanIn);
+          creases.push([pt(innerX, H_in), pt(innerX + L_in, H_in)]);
+          creases.push([pt(innerX, H_in + W_in), pt(innerX + L_in, H_in + W_in)]);
+          overlays.push({ x: innerX, y: 0, w: L_in, h: uSpanIn, label: 'INNER U (-' + toteInnerOffsetVal + 'mm: ' + L_in + '×' + uSpanIn + ')' });
 
-          var innerSideY = uSpan + gapY;
-          addRectCut(cuts, innerX, innerSideY, W, H);
-          addRectCut(cuts, innerX + W + sideGapX, innerSideY, W, H);
-          overlays.push({ x: innerX, y: innerSideY, w: W, h: H, label: 'INNER SIDE (NO WELD)' });
-          overlays.push({ x: innerX + W + sideGapX, y: innerSideY, w: W, h: H, label: 'INNER SIDE (NO WELD)' });
+          var innerSideY = uSpanIn + gapY;
+          addRectCut(cuts, innerX, innerSideY, W_in, H_in);
+          addRectCut(cuts, innerX + W_in + sideGapX, innerSideY, W_in, H_in);
+          overlays.push({ x: innerX, y: innerSideY, w: W_in, h: H_in, label: 'INNER SIDE (' + W_in + '×' + H_in + ')' });
+          overlays.push({ x: innerX + W_in + sideGapX, y: innerSideY, w: W_in, h: H_in, label: 'INNER SIDE (' + W_in + '×' + H_in + ')' });
 
-          innerAreaM2 = ((L * uSpan) + (2 * W * H)) / 1000000;
-          blankW = Math.max(innerX + L, innerX + W * 2 + sideGapX);
-          blankH = innerSideY + H;
+          innerAreaM2 = ((L_in * uSpanIn) + (2 * W_in * H_in)) / 1000000;
+          toteRects.push({ w: L_in, h: uSpanIn }, { w: W_in, h: H_in }, { w: W_in, h: H_in });
+          blankW = Math.max(innerX + L_in, innerX + W_in * 2 + sideGapX);
+          blankH = Math.max(sideY + sideH, innerSideY + H_in);
         } else {
           blankW = Math.max(uLen, sideW * 2 + sideGapX);
           blankH = sideY + sideH;
         }
 
-        toteTotalAreaM2 = ((uLen * uSpan) + (2 * sideW * sideH)) / 1000000 + innerAreaM2;
+        var toteOuterRects = [
+          { w: uLen, h: uSpan },
+          { w: sideW, h: sideH },
+          { w: sideW, h: sideH }
+        ];
+        var toteInnerRects = toteInnerUActive ? [
+          { w: L_in, h: uSpanIn },
+          { w: W_in, h: H_in },
+          { w: W_in, h: H_in }
+        ] : [];
+        toteOuterUps = maxSetsInSheet(toteOuterRects, sheetW, sheetL);
+        toteInnerUps = toteInnerUActive ? maxSetsInSheet(toteInnerRects, sheetW, sheetL) : 0;
+        toteCombinedUps = maxSetsInSheet(toteRects, sheetW, sheetL);
+        toteInnerAreaM2 = innerAreaM2;
+        toteTotalAreaM2 = toteOuterAreaM2 + toteInnerAreaM2;
+        toteOneSheetFits = (toteCombinedUps >= 1 || toteOuterUps >= 1);
 
         var handleVal = document.getElementById('handlePreset').value;
         var hwCost = Math.max(0, Number(document.getElementById('hwCost').value) || 0);
@@ -836,10 +971,16 @@
 
         var noteEl = document.getElementById('toteCutBreakdown');
         if (noteEl) {
+          var nestSummary = 'Outer: <strong>' + toteOuterUps + ' box/sheet</strong> (' + (toteOuterUps * 3) + ' pcs)';
+          if (toteInnerUActive) {
+            nestSummary += ' | Inner: <strong>' + toteInnerUps + ' box/sheet</strong> (' + (toteInnerUps * 3) + ' pcs)';
+            if (toteCombinedUps > 0) nestSummary += ' | Combined: <strong>' + toteCombinedUps + ' full bin/sheet</strong>';
+          }
           noteEl.innerHTML =
             '<strong>Outer Cut Plan:</strong> 1 pc U-Sheet = <strong>' + uLen + ' × ' + uSpan + ' mm</strong> (creased ' + H + ' + ' + W + ' + ' + H + ')' +
             ' &nbsp;|&nbsp; 2 pcs Side Sheets = <strong>' + sideW + ' × ' + sideH + ' mm (3-Side Weld +' + weldAllow + ' mm)</strong>' +
-            (toteInnerUActive ? ' &nbsp;|&nbsp; <strong>Inner Set:</strong> 1 pc U = <strong>' + L + ' × ' + uSpan + ' mm</strong> + 2 pcs Sides = <strong>' + W + ' × ' + H + ' mm</strong>' : '');
+            (toteInnerUActive ? ' &nbsp;|&nbsp; <strong>Inner Set (-' + toteInnerOffsetVal + ' mm):</strong> 1 pc U = <strong>' + L_in + ' × ' + uSpanIn + ' mm</strong> + 2 pcs Sides = <strong>' + W_in + ' × ' + H_in + ' mm</strong>' : '') +
+            ' &nbsp;|&nbsp; <strong>Sheet Nesting (' + sheetW + '×' + sheetL + ' mm):</strong> <span style="color:#15803d;">' + nestSummary + '</span>';
         }
             } else if (style === 'partition') {
         var cols = Math.max(2, Number(document.getElementById('cols').value) || 4);
@@ -939,7 +1080,9 @@
       var pcsPerBox = (style === 'rsc2') ? 2 : (style === 'separator' ? Math.max(1, Math.floor(Number(document.getElementById('sep_pcs_per_set').value) || 1)) : 1);
       var fitNormal = Math.floor(sheetW / blankW) * Math.floor(sheetL / blankH);
       var fitRotated = Math.floor(sheetW / blankH) * Math.floor(sheetL / blankW);
-      var upsPerSheet = Math.max(fitNormal, fitRotated);
+      var upsPerSheet = (style === 'tote')
+        ? (toteInnerUActive ? (toteCombinedUps > 0 ? toteCombinedUps : toteOuterUps) : toteOuterUps)
+        : Math.max(fitNormal, fitRotated);
 
       var fullSheetWeightKg = sheetAreaM2 * (combinedGsm / 1000);
       var fullSheetCost = (fullSheetWeightKg * weightedRatePerKg) + (layerMode !== 'single' ? sheetAreaM2 * lamRate : 0);
@@ -949,17 +1092,28 @@
       var cornerAreaM2 = includeCornersInPP ? (cornerLenTotal / 1000000) : 0;
       var cornerNetWtKg = cornerAreaM2 * (cornerWeldGsm / 1000);
       var cornerGrossWtKg = cornerNetWtKg * (1 + wastagePct / 100);
-      var cornerMatCostPerBox = (cornerGrossWtKg * cornerWeldRate) + cornerWeldCharge;
+      var cornerMatCostPerBox = (cornerFormulaMode === '4xHx100') ? ((cornerGrossWtKg * cornerWeldRate) + cornerWeldCharge) : 0;
 
-      var netBoxShellWt = blankAreaM2 * (combinedGsm / 1000);
+      var isToteDoubleSeparate = (style === 'tote' && toteInnerUActive);
+      var innerGsmUsed = (layerMode === 'dual_diff') ? (Math.max(100, Number(document.getElementById('gsm2').value) || 750)) : gsm1;
+      var innerRateUsed = (layerMode === 'dual_diff') ? (Math.max(1, Number(document.getElementById('rate2').value) || 200)) : rate1;
+
+      var netBoxShellWt = isToteDoubleSeparate
+        ? ((toteOuterAreaM2 * (gsm1 / 1000)) + (toteInnerAreaM2 * (innerGsmUsed / 1000)))
+        : (blankAreaM2 * (combinedGsm / 1000));
       var netWeightKg = netBoxShellWt + cornerNetWtKg + (extraPartitionWt / (1 + wastagePct / 100));
       var wastageWtKg = netBoxShellWt * (wastagePct / 100);
       var grossBoxShellWt = netBoxShellWt + wastageWtKg;
-      var wastageCostPerBox = (wastageWtKg * weightedRatePerKg) + (cornerGrossWtKg - cornerNetWtKg) * cornerWeldRate;
+      var shellBaseCostPerBox = isToteDoubleSeparate
+        ? (((toteOuterAreaM2 * (gsm1 / 1000) * rate1) + (toteInnerAreaM2 * (innerGsmUsed / 1000) * innerRateUsed)) * (1 + wastagePct / 100))
+        : (grossBoxShellWt * weightedRatePerKg);
+      var wastageCostPerBox = (isToteDoubleSeparate
+        ? (((toteOuterAreaM2 * (gsm1 / 1000) * rate1) + (toteInnerAreaM2 * (innerGsmUsed / 1000) * innerRateUsed)) * (wastagePct / 100))
+        : (wastageWtKg * weightedRatePerKg)) + (cornerGrossWtKg - cornerNetWtKg) * cornerWeldRate;
       var grossWeightKg = grossBoxShellWt + cornerGrossWtKg + extraPartitionWt;
 
       var lamCostPerBox = (layerMode !== 'single') ? (blankAreaM2 * lamRate) : 0;
-      var matCostPerBox = (grossBoxShellWt * weightedRatePerKg) + lamCostPerBox + extraPartitionCost + cornerMatCostPerBox;
+      var matCostPerBox = shellBaseCostPerBox + lamCostPerBox + extraPartitionCost + cornerMatCostPerBox;
 
       var printCostPerBox = 0, printOrderFixed = 0;
       if (printMode === 'per_box') printCostPerBox = printCharge;
@@ -1013,7 +1167,21 @@
       var mainOrderGrossWt = grossBoxShellWt * orderQty;
       var mainOrderCost = (grossBoxShellWt * weightedRatePerKg + lamCostPerBox) * orderQty;
 
-      if (layerMode === 'dual_diff') {
+      if (style === 'tote' && toteInnerUActive) {
+        var gsm2Val = (layerMode === 'dual_diff') ? Math.max(100, Number(document.getElementById('gsm2').value) || 750) : gsm1;
+        var rate2Val = (layerMode === 'dual_diff') ? Math.max(1, Number(document.getElementById('rate2').value) || 200) : rate1;
+        var t2Val = (layerMode === 'dual_diff') ? Math.max(1, Number(document.getElementById('T2').value) || 3) : T1;
+        var mat2Val = (layerMode === 'dual_diff') ? document.getElementById('mat2').value : mat1;
+        var outerSheetsReq = toteOuterUps > 0 ? Math.ceil(orderQty / toteOuterUps) : Math.ceil((toteOuterAreaM2 * orderQty * (1 + wastagePct / 100)) / sheetAreaM2);
+        var innerSheetsReq = toteInnerUps > 0 ? Math.ceil(orderQty / toteInnerUps) : Math.ceil((toteInnerAreaM2 * orderQty * (1 + wastagePct / 100)) / sheetAreaM2);
+        var outerGrossWtOrd = toteOuterAreaM2 * (gsm1 / 1000) * (1 + wastagePct / 100) * orderQty;
+        var innerGrossWtOrd = toteInnerAreaM2 * (gsm2Val / 1000) * (1 + wastagePct / 100) * orderQty;
+        sheetRows.push({ part: 'Tote Outer Set (1 U + 2 Sides)', mat: mat1 + ' (' + T1 + 'mm, ' + gsm1 + ' GSM)', rawSize: sheetW + ' × ' + sheetL, cutSize: 'U + 2 Sides (' + toteOuterAreaM2.toFixed(3) + ' m²/box)', ups: toteOuterUps > 0 ? (toteOuterUps + ' box/sheet') : '—', qty: orderQty + ' sets (' + (orderQty * 3) + ' pcs)', sheets: outerSheetsReq, wt: outerGrossWtOrd, cost: outerGrossWtOrd * rate1 });
+        sheetRows.push({ part: 'Tote Inner Set (1 U + 2 Sides)', mat: mat2Val + ' (' + t2Val + 'mm, ' + gsm2Val + ' GSM)', rawSize: sheetW + ' × ' + sheetL, cutSize: 'Inner U + 2 Sides (' + toteInnerAreaM2.toFixed(3) + ' m²/box)', ups: toteInnerUps > 0 ? (toteInnerUps + ' box/sheet') : '—', qty: orderQty + ' sets (' + (orderQty * 3) + ' pcs)', sheets: innerSheetsReq, wt: innerGrossWtOrd, cost: innerGrossWtOrd * rate2Val });
+      } else if (style === 'tote' && !toteInnerUActive) {
+        var outerOnlySheets = toteOuterUps > 0 ? Math.ceil(orderQty / toteOuterUps) : mainSheets;
+        sheetRows.push({ part: 'Tote Outer Set (1 U + 2 Sides)', mat: mat1 + ' (' + T1 + 'mm, ' + gsm1 + ' GSM)', rawSize: sheetW + ' × ' + sheetL, cutSize: 'U + 2 Sides (' + toteOuterAreaM2.toFixed(3) + ' m²/box)', ups: toteOuterUps > 0 ? (toteOuterUps + ' box/sheet') : '—', qty: orderQty + ' sets (' + (orderQty * 3) + ' pcs)', sheets: outerOnlySheets, wt: mainOrderGrossWt, cost: mainOrderCost });
+      } else if (layerMode === 'dual_diff') {
         var gsm2Val = Math.max(100, Number(document.getElementById('gsm2').value) || 750);
         var rate2Val = Math.max(1, Number(document.getElementById('rate2').value) || 200);
         var t2Val = Math.max(1, Number(document.getElementById('T2').value) || 3);
